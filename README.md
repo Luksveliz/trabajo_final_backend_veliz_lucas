@@ -6,7 +6,7 @@
 curl http://localhost:50000/products
 ```
 
-##### Agregar producto
+##### Agregar productos
 
 ```sh
 curl -X POST http://localhost:50000/products -H "Content-Type: application/json" -d '{
