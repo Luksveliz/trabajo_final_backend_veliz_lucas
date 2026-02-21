@@ -1,15 +1,45 @@
-import { Request, Response } from "express"
+import { Request, Response, NextFunction } from "express"
 import { Product } from "../models/product.model"
 import mongoose from "mongoose"
 import { productPartialValidate, productValidate } from "../validators/productValidator"
 
-const getProducts = async (req: Request, res: Response) => {
+const getProducts = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const products = await Product.find().sort({ _id: -1 })
-    res.json({ success: true, data: products })
+    const { minPrice, maxPrice, category, name } = req.query
+
+    const filters: any = {}
+
+    // Filtro por precio mínimo
+    if (minPrice) {
+      filters.price = { ...filters.price, $gte: Number(minPrice) }
+    }
+
+    // Filtro por precio máximo
+    if (maxPrice) {
+      filters.price = { ...filters.price, $lte: Number(maxPrice) }
+    }
+
+    // Filtro por categoría exacta
+    if (category) {
+      filters.category = category
+    }
+
+    // Filtro por nombre parcial
+    if (name) {
+      filters.name = { $regex: name, $options: "i" }
+    }
+
+    const products = await Product.find(filters).sort({ _id: -1 })
+
+    res.json({
+      success: true,
+      filtersApplied: filters,
+      count: products.length,
+      data: products
+    })
+
   } catch (error) {
-    const err = error as Error
-    res.status(500).json({ success: false, error: err.message })
+    next(error)
   }
 }
 

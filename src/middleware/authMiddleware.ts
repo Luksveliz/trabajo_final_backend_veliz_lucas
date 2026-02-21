@@ -26,7 +26,8 @@ const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
   }
 
   try {
-    const payload = jwt.verify(token, JWT_SECRET)
+    //const payload = jwt.verify(token, JWT_SECRET)
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
 
     req.user = payload as IPayload
 
